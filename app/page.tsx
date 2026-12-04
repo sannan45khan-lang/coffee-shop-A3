@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { drinks } from "@/data/drinks";
+import { prisma } from "@/lib/prisma";
+import { drinkSelect } from "@/lib/drinks";
+import { toDrink } from "@/lib/to-drink";
 import DrinkCard from "@/components/DrinkCard";
 
 export const metadata: Metadata = {
@@ -15,9 +17,15 @@ const features = [
   { icon: "🌱", title: "Fresh Beans", text: "Locally roasted beans, ground fresh for every single cup." },
 ];
 
-// Server Component: it only displays data, no state or events.
-export default function HomePage() {
-  const popularDrinks = drinks.filter((drink) => drink.popular);
+// Server Component: reads the popular drinks straight from the database.
+export default async function HomePage() {
+  const rows = await prisma.drink.findMany({
+    where: { popular: true, available: true },
+    orderBy: { rating: "desc" },
+    take: 6,
+    select: drinkSelect,
+  });
+  const popularDrinks = rows.map(toDrink);
 
   return (
     <div>

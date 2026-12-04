@@ -1,0 +1,386 @@
+{
+  "info": {
+    "name": "Brew Haven API (G10)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Logging in: run 'Auth / 1. Get CSRF token' and copy csrfToken into the collection variable, then run '2. Log in'. Postman keeps the session cookie automatically. Use 'Auth / Log out' (or clear cookies) to test 401 responses."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "user@test.com"
+    },
+    {
+      "key": "password",
+      "value": "User@123"
+    },
+    {
+      "key": "drinkId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"new@test.com\",\n  \"password\": \"Passw0rd1\",\n  \"confirmPassword\": \"Passw0rd1\"\n}"
+            },
+            "description": "Public. 201 created, 400 invalid input, 409 duplicate email."
+          }
+        },
+        {
+          "name": "1. Get CSRF token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/csrf",
+            "description": "Copy csrfToken from the response into the collection variable."
+          }
+        },
+        {
+          "name": "2. Log in (credentials)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/callback/credentials",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfToken",
+                  "value": "{{csrfToken}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "description": "Sets the authjs.session-token cookie. Change email/password variables to log in as admin@test.com / Admin@123 or barista@test.com / Barista@123."
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/me",
+            "description": "Logged in. 401 without a session."
+          }
+        },
+        {
+          "name": "Log out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/signout",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfToken",
+                  "value": "{{csrfToken}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drinks",
+      "item": [
+        {
+          "name": "List drinks (search, filter, sort, paginate)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/drinks?q=latte&category=hot-coffee&sort=price-low&page=1&limit=5",
+            "description": "Public."
+          }
+        },
+        {
+          "name": "Get drink by id or slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/drinks/cappuccino",
+            "description": "Public. 404 if not found."
+          }
+        },
+        {
+          "name": "Create drink",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/drinks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mint Tea\",\n  \"slug\": \"mint-tea\",\n  \"description\": \"Fresh mint leaves steeped in hot water.\",\n  \"price\": 300,\n  \"image\": \"/images/tea.svg\",\n  \"calories\": 0,\n  \"caffeineMg\": 0,\n  \"categoryId\": \"{{categoryId}}\",\n  \"popular\": false,\n  \"available\": true\n}"
+            },
+            "description": "ADMIN. 201, 400, 401, 403, 409 (slug taken)."
+          }
+        },
+        {
+          "name": "Update drink (partial)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/drinks/{{drinkId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 350,\n  \"popular\": true\n}"
+            },
+            "description": "ADMIN. 200, 400, 401, 403, 404."
+          }
+        },
+        {
+          "name": "Replace drink",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/drinks/{{drinkId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mint Tea\",\n  \"slug\": \"mint-tea\",\n  \"description\": \"Fresh mint leaves steeped in hot water.\",\n  \"price\": 320,\n  \"image\": \"/images/tea.svg\",\n  \"calories\": 0,\n  \"caffeineMg\": 0,\n  \"categoryId\": \"{{categoryId}}\"\n}"
+            },
+            "description": "ADMIN."
+          }
+        },
+        {
+          "name": "Delete drink",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/drinks/{{drinkId}}",
+            "description": "ADMIN. 200, 401, 403, 404, 409 if the drink is in past orders."
+          }
+        },
+        {
+          "name": "List reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/drinks/{{drinkId}}/reviews",
+            "description": "Public."
+          }
+        },
+        {
+          "name": "Add / update my review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/drinks/{{drinkId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Lovely!\"\n}"
+            },
+            "description": "Logged in."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories",
+            "description": "Public."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders?status=PENDING&page=1&limit=10",
+            "description": "Logged in. Customers see only their own orders; barista/admin see all."
+          }
+        },
+        {
+          "name": "Place order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Ali Khan\",\n  \"phone\": \"03001234567\",\n  \"pickupTime\": \"In 30 minutes\",\n  \"paymentMethod\": \"Cash on Pickup\",\n  \"items\": [\n    {\n      \"drinkId\": \"{{drinkId}}\",\n      \"size\": \"Medium\",\n      \"milk\": \"Oat Milk\",\n      \"extras\": [\n        \"Extra Shot\"\n      ],\n      \"quantity\": 2\n    }\n  ]\n}"
+            },
+            "description": "Logged in. Prices are calculated on the server."
+          }
+        },
+        {
+          "name": "Get order",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}",
+            "description": "Owner, barista or admin. 403 for another customer's order."
+          }
+        },
+        {
+          "name": "Change order status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PREPARING\"\n}"
+            },
+            "description": "Barista/admin: PENDING→PREPARING→READY→COMPLETED or CANCELLED. Customer: only CANCELLED on own PENDING order."
+          }
+        },
+        {
+          "name": "Delete order",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}",
+            "description": "ADMIN."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (admin)",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users",
+            "description": "ADMIN. No password hashes."
+          }
+        },
+        {
+          "name": "Change role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{userId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"BARISTA\"\n}"
+            },
+            "description": "ADMIN. 403 when changing your own role."
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "Barista Bot chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messages\": [\n    {\n      \"id\": \"1\",\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"What is your strongest iced coffee?\"\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "description": "Logged in. Streams the answer. 503 if ANTHROPIC_API_KEY is not set."
+          }
+        }
+      ]
+    }
+  ]
+}

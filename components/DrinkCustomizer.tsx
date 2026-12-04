@@ -5,21 +5,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Drink } from "@/data/types";
-import { sizes, milks, extras } from "@/data/options";
+import { Drink, Option } from "@/data/types";
 import { useCart } from "@/context/CartContext";
 import OptionPicker from "./OptionPicker";
 import Button from "./Button";
 
 interface DrinkCustomizerProps {
   drink: Drink;
+  sizes: Option[];
+  milks: Option[];
+  extras: Option[];
 }
 
-export default function DrinkCustomizer({ drink }: DrinkCustomizerProps) {
+// The options come from the database (Option model) through the server page.
+export default function DrinkCustomizer({ drink, sizes, milks, extras }: DrinkCustomizerProps) {
   const { addItem } = useCart();
 
-  const [size, setSize] = useState("Small");
-  const [milk, setMilk] = useState("Whole Milk");
+  const [size, setSize] = useState(sizes[0]?.name ?? "Small");
+  const [milk, setMilk] = useState(milks[0]?.name ?? "Whole Milk");
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -46,6 +49,7 @@ export default function DrinkCustomizer({ drink }: DrinkCustomizerProps) {
     addItem({
       id: `${drink.id}-${Date.now()}`,
       drinkId: drink.id,
+      slug: drink.slug,
       name: drink.name,
       image: drink.image,
       size,

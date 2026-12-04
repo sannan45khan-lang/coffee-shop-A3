@@ -1,0 +1,84 @@
+erDiagram
+    User ||--o{ Order : "places"
+    User ||--o{ Review : "writes"
+    User }o--o{ Drink : "favourites (many-to-many)"
+    Category ||--o{ Drink : "contains"
+    Order ||--|{ OrderItem : "has"
+    Drink ||--o{ OrderItem : "appears in"
+    Drink ||--o{ Review : "receives"
+
+    User {
+        ObjectId id PK
+        String name
+        String email UK
+        String password "bcrypt hash, null for OAuth"
+        Role role "CUSTOMER | BARISTA | ADMIN"
+        String image
+        ObjectId[] favoriteDrinkIds FK
+        DateTime createdAt
+    }
+    Category {
+        ObjectId id PK
+        String name UK
+        String slug UK
+    }
+    Drink {
+        ObjectId id PK
+        String slug UK
+        String name
+        String description
+        Int price
+        String image
+        Int calories
+        Int caffeineMg
+        Float rating
+        Int ratingCount
+        Boolean popular
+        Boolean available
+        ObjectId categoryId FK
+        ObjectId[] favoritedByIds FK
+    }
+    Order {
+        ObjectId id PK
+        Int orderNumber UK
+        OrderStatus status "PENDING..CANCELLED"
+        String customerName
+        String phone
+        String pickupTime
+        String paymentMethod
+        Int subtotal
+        Int tax
+        Int total
+        ObjectId userId FK
+        DateTime createdAt
+    }
+    OrderItem {
+        ObjectId id PK
+        ObjectId orderId FK
+        ObjectId drinkId FK
+        String drinkName
+        String size
+        String milk
+        String[] extras
+        Int unitPrice
+        Int quantity
+    }
+    Review {
+        ObjectId id PK
+        Int rating "1-5"
+        String comment
+        ObjectId userId FK
+        ObjectId drinkId FK
+    }
+    Option {
+        ObjectId id PK
+        OptionType type "SIZE | MILK | EXTRA"
+        String name
+        Int extraPrice
+        Int sortOrder
+    }
+    Counter {
+        ObjectId id PK
+        String name UK
+        Int value
+    }

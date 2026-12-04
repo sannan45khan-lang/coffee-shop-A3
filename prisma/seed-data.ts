@@ -1,9 +1,29 @@
-import { Category, Drink } from "./types";
+// Starting data for the database (this used to be the mock data in data/*.ts).
+// prisma/seed.ts reads it and writes it into MongoDB.
 
-// Mock data: there is no backend, so all drinks live here.
-export const drinks: Drink[] = [
+export interface SeedDrink {
+  slug: string;
+  name: string;
+  category: string;
+  description: string;
+  price: number;
+  image: string;
+  calories: number;
+  caffeineMg: number;
+  rating: number;
+  popular: boolean;
+}
+
+interface SeedOption {
+  name: string;
+  extraPrice: number;
+}
+
+export const seedCategories = ["Hot Coffee", "Iced Coffee", "Tea", "Blended", "Chocolate"];
+
+export const seedDrinks: SeedDrink[] = [
   {
-    id: "espresso",
+    slug: "espresso",
     name: "Espresso",
     category: "Hot Coffee",
     description: "A short, strong shot of our house espresso with a thick golden crema.",
@@ -15,7 +35,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "americano",
+    slug: "americano",
     name: "Americano",
     category: "Hot Coffee",
     description: "Espresso topped up with hot water for a smooth, long black coffee.",
@@ -27,7 +47,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "cappuccino",
+    slug: "cappuccino",
     name: "Cappuccino",
     category: "Hot Coffee",
     description: "Equal parts espresso, steamed milk and a deep layer of soft milk foam.",
@@ -39,7 +59,7 @@ export const drinks: Drink[] = [
     popular: true,
   },
   {
-    id: "caffe-latte",
+    slug: "caffe-latte",
     name: "Caffè Latte",
     category: "Hot Coffee",
     description: "Espresso with plenty of silky steamed milk and a thin layer of foam.",
@@ -51,7 +71,7 @@ export const drinks: Drink[] = [
     popular: true,
   },
   {
-    id: "flat-white",
+    slug: "flat-white",
     name: "Flat White",
     category: "Hot Coffee",
     description: "Two ristretto shots with velvety micro-foam milk. Strong and creamy.",
@@ -63,7 +83,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "caramel-macchiato",
+    slug: "caramel-macchiato",
     name: "Caramel Macchiato",
     category: "Hot Coffee",
     description: "Vanilla, steamed milk and espresso, finished with a caramel drizzle.",
@@ -75,7 +95,7 @@ export const drinks: Drink[] = [
     popular: true,
   },
   {
-    id: "mocha",
+    slug: "mocha",
     name: "Café Mocha",
     category: "Hot Coffee",
     description: "Espresso, rich chocolate sauce and steamed milk. Coffee meets dessert.",
@@ -87,7 +107,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "iced-latte",
+    slug: "iced-latte",
     name: "Iced Latte",
     category: "Iced Coffee",
     description: "Espresso poured over cold milk and ice. Simple and refreshing.",
@@ -99,7 +119,7 @@ export const drinks: Drink[] = [
     popular: true,
   },
   {
-    id: "cold-brew",
+    slug: "cold-brew",
     name: "Cold Brew",
     category: "Iced Coffee",
     description: "Coffee steeped in cold water for 18 hours. Smooth, low acid and bold.",
@@ -111,7 +131,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "iced-caramel-macchiato",
+    slug: "iced-caramel-macchiato",
     name: "Iced Caramel Macchiato",
     category: "Iced Coffee",
     description: "Cold milk, vanilla and espresso over ice with a caramel drizzle on top.",
@@ -123,7 +143,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "iced-americano",
+    slug: "iced-americano",
     name: "Iced Americano",
     category: "Iced Coffee",
     description: "Espresso shots with cold water and ice. Light, crisp and strong.",
@@ -135,7 +155,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "chai-latte",
+    slug: "chai-latte",
     name: "Chai Latte",
     category: "Tea",
     description: "Black tea brewed with cinnamon, cardamom and ginger, topped with milk.",
@@ -147,7 +167,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "matcha-latte",
+    slug: "matcha-latte",
     name: "Matcha Latte",
     category: "Tea",
     description: "Stone-ground Japanese green tea whisked with steamed milk.",
@@ -159,7 +179,7 @@ export const drinks: Drink[] = [
     popular: true,
   },
   {
-    id: "kashmiri-chai",
+    slug: "kashmiri-chai",
     name: "Kashmiri Chai",
     category: "Tea",
     description: "Traditional pink tea with milk, cardamom and crushed pistachios.",
@@ -171,7 +191,7 @@ export const drinks: Drink[] = [
     popular: true,
   },
   {
-    id: "mocha-frappe",
+    slug: "mocha-frappe",
     name: "Mocha Frappe",
     category: "Blended",
     description: "Coffee, chocolate, milk and ice blended smooth and topped with cream.",
@@ -183,7 +203,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "caramel-frappe",
+    slug: "caramel-frappe",
     name: "Caramel Frappe",
     category: "Blended",
     description: "Blended coffee with caramel syrup, finished with cream and caramel.",
@@ -195,7 +215,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "vanilla-bean-frappe",
+    slug: "vanilla-bean-frappe",
     name: "Vanilla Bean Frappe",
     category: "Blended",
     description: "A caffeine-free blend of vanilla bean, milk and ice. Great for kids.",
@@ -207,7 +227,7 @@ export const drinks: Drink[] = [
     popular: false,
   },
   {
-    id: "hot-chocolate",
+    slug: "hot-chocolate",
     name: "Hot Chocolate",
     category: "Chocolate",
     description: "Belgian chocolate melted into steamed milk, topped with marshmallows.",
@@ -218,11 +238,51 @@ export const drinks: Drink[] = [
     rating: 4.7,
     popular: false,
   },
+  {
+    slug: "spanish-latte",
+    name: "Spanish Latte",
+    category: "Hot Coffee",
+    description: "Espresso with steamed milk sweetened with condensed milk. Rich and creamy.",
+    price: 600,
+    image: "/images/hot-coffee.svg",
+    calories: 260,
+    caffeineMg: 150,
+    rating: 4.7,
+    popular: false,
+  },
+  {
+    slug: "peach-iced-tea",
+    name: "Peach Iced Tea",
+    category: "Tea",
+    description: "Black tea shaken with peach syrup and lots of ice. Light and fruity.",
+    price: 420,
+    image: "/images/tea.svg",
+    calories: 90,
+    caffeineMg: 30,
+    rating: 4.4,
+    popular: false,
+  },
 ];
 
-export const categories: Category[] = ["Hot Coffee", "Iced Coffee", "Tea", "Blended", "Chocolate"];
+export const sizes: SeedOption[] = [
+  { name: "Small", extraPrice: 0 },
+  { name: "Medium", extraPrice: 100 },
+  { name: "Large", extraPrice: 200 },
+];
 
-// Find one drink by its id (used by the dynamic route /menu/[id]).
-export function getDrinkById(id: string): Drink | undefined {
-  return drinks.find((drink) => drink.id === id);
-}
+export const milks: SeedOption[] = [
+  { name: "Whole Milk", extraPrice: 0 },
+  { name: "Skimmed Milk", extraPrice: 0 },
+  { name: "Oat Milk", extraPrice: 80 },
+  { name: "Almond Milk", extraPrice: 80 },
+  { name: "Soy Milk", extraPrice: 60 },
+  { name: "No Milk", extraPrice: 0 },
+];
+
+export const extras: SeedOption[] = [
+  { name: "Extra Shot", extraPrice: 90 },
+  { name: "Vanilla Syrup", extraPrice: 60 },
+  { name: "Caramel Syrup", extraPrice: 60 },
+  { name: "Whipped Cream", extraPrice: 50 },
+  { name: "Chocolate Drizzle", extraPrice: 50 },
+];

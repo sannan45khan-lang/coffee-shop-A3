@@ -1,81 +1,192 @@
-# ☕ Brew Haven – Coffee Shop Ordering
+# ☕ Brew Haven – Coffee Shop Ordering (Full-Stack)
 
-**CS4032 Web Programming – Assignment 3 (Next.js Frontend)**
+**CS4032 Web Programming – Semester Project (Full-Stack Next.js Application)**
 
 | | |
 |---|---|
 | **Group** | G10 |
-| **Topic** | #12 – Coffee shop ordering |
+| **Topic** | #12 – Coffee shop ordering (continued from Assignment 3) |
 | **Members** | Sannan Khan – 24i-2084 (Group Leader)<br>Mannan Bin Adnan – 24i-2004<br>Abdul Rehman – 24i-2092 |
-
-## About the App
-
-Brew Haven is a coffee shop ordering website. Customers can browse 18 drinks, search, filter and sort the menu, and open any drink to customise its **size, milk and extras while the price updates live**. Drinks go into an order (cart) where quantities can be changed, and a checkout form with validation places a mock order and shows a confirmation.
-
-There is no backend: all data is mock data in `data/`, and "placing an order" only updates React state.
-
-## How to Run
-
-```bash
-npm install
-npm run dev
-```
-
-Then open http://localhost:3000. To build for production: `npm run build`.
-
-**Tech stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS.
-
-## Routes
-
-| Route | What it shows | Component type |
-|---|---|---|
-| `/` | Home: hero section, features and the popular drinks | Server |
-| `/menu` | Full menu with search by name, category filter and sort (price, rating, name) | Server page + `MenuBrowser` client component |
-| `/menu/[id]` | **Dynamic route.** Drink detail plus the drink customiser with live price. An unknown id calls `notFound()` | Server page + `DrinkCustomizer` client component |
-| `/order` | Order summary: change quantities, remove items, subtotal, tax and total | Server page + `OrderSummary` client component |
-| `/checkout` | Checkout form with controlled inputs and validation errors, then an order confirmation | Server page + `CheckoutForm` client component |
-| `/about` | Our story, values, team and location | Server |
-| any other URL | Custom 404 page (`app/not-found.tsx`) | Server |
-
-`app/menu/loading.tsx` is shown while the menu pages load. Every page sets its own title and description with the `metadata` export (or `generateMetadata` for the dynamic route).
-
-## Folder Structure
-
-```
-app/            Routes (layout, pages, loading, not-found)
-components/     14 reusable components, each with a typed Props interface
-context/        CartContext – shared cart state (React Context + useState)
-data/           Types (types.ts) and mock data (drinks.ts, options.ts)
-public/images/  Drink images (shown with next/image)
-```
-
-## Client Components and Why
-
-| Component | Why it needs `'use client'` |
-|---|---|
-| `MenuBrowser` | Search text, category and sort are `useState`, changed by `onChange` and `onClick` |
-| `DrinkCustomizer` | Size, milk, extras and quantity are state, the price recalculates on every click, and it adds to the cart |
-| `OrderSummary` | Reads the cart from Context, and the +, − and Remove buttons change it |
-| `CheckoutForm` | Controlled inputs, validation on submit, and the confirmation state |
-| `CartBadge` | Shows the live cart count from Context in the navbar |
-| `CartContext` | Holds the cart with `useState`, shared by all of the above |
-
-All other pages and components (Home, About, Navbar, Footer, DrinkCard, …) stay **Server Components** because they only display data.
-
-## Contribution Table
-
-| Member | Pages / routes | Components and other files |
-|---|---|---|
-| **Sannan (24i-2084)**: layout, home, about and the cart (stateful feature) | `app/layout.tsx`, `/` (Home), `/about`, `/order`, `app/not-found.tsx` | `Navbar`, `Footer`, `PageHeader`, `CartBadge`, `CartItemRow`, `OrderSummary`; `context/CartContext.tsx`; project setup, Tailwind theme, images, README |
-| **Mannan (24i-2004)**: listing, search/filter and detail | `/menu`, `/menu/[id]` (dynamic route), `app/menu/loading.tsx` | `DrinkCard`, `SearchBar`, `MenuBrowser`; `data/types.ts`, `data/drinks.ts` (18 drinks) |
-| **Abdul Rehman (24i-2092)**: drink customiser and checkout form | `/checkout` | `DrinkCustomizer` (live price), `OptionPicker`, `CheckoutForm` (validation), `FormInput`, `Button`; `data/options.ts` |
 
 ## Links
 
 - **GitHub repository:** https://github.com/sannan45khan-lang/coffee-shop-A3
-- **Video demo:** TODO – add Google Drive / YouTube link (sharing: *Anyone with the link – Viewer*)
-- **Live site (Vercel bonus):** https://coffee-shop-a3.vercel.app
+- **Video demo:** TODO – add Google Drive link (sharing: *Anyone with the link – Viewer*)
+- **Live site (Vercel bonus):** TODO – add the Vercel URL after deploying
+
+## About the App
+
+Brew Haven is a coffee shop where customers browse 20 drinks, customise size, milk and extras with a live price,
+and place pickup orders. Orders are saved in MongoDB and move through **Pending → Preparing → Ready → Collected**.
+Baristas work through a live order queue; the admin manages the menu, all orders and user roles.
+
+**Stack:** Next.js 16 (App Router, `proxy.ts`), React 19, TypeScript, Tailwind CSS 4, Prisma 6, MongoDB (Atlas),
+Auth.js v5 (Credentials + GitHub/Google OAuth, JWT sessions), bcryptjs, Zod, Vercel AI SDK with Anthropic Claude.
+
+### Roles
+
+| Role | Can do |
+|---|---|
+| **Customer** (`CUSTOMER`) | Browse and search the menu, keep a cart, place orders, see and cancel **own** pending orders, review drinks, save favourites, use the AI Barista Bot |
+| **Barista** (`BARISTA`, bonus third role) | Everything a customer can, plus the `/barista` order queue: see every open order and move it to the next status or cancel it. Cannot edit the menu or users |
+| **Admin** (`ADMIN`) | Everything, plus `/admin`: dashboard stats, add/edit/delete drinks, see and filter all orders, change user roles |
+
+## Setup
+
+Requires Node.js 20+ and a MongoDB database. Prisma needs a **replica set**: a free MongoDB Atlas cluster works.
+
+```bash
+npm install
+cp .env.example .env          # then fill in DATABASE_URL and AUTH_SECRET (npx auth secret)
+npx prisma db push            # creates the collections and indexes (MongoDB's version of "migrate dev")
+npx prisma db seed            # admin, barista, 2 customers, 20 drinks, orders and reviews
+npm run dev
+```
+
+Open http://localhost:3000. `npx prisma studio` opens the database (passwords are stored as bcrypt hashes).
+
+> **Why `db push` and not `migrate dev`?** Prisma Migrate only supports SQL databases. With MongoDB the schema in
+> `prisma/schema.prisma` is pushed directly; see [`prisma/migrations/README.md`](prisma/migrations/README.md).
+
+### Environment variables (`.env.example`)
+
+| Variable | Needed | What for |
+|---|---|---|
+| `DATABASE_URL` | yes | MongoDB connection string (Atlas) |
+| `AUTH_SECRET` | yes | Signs the session cookie (`npx auth secret`) |
+| `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | optional | GitHub login (button hidden if empty) |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | optional | Google login (button hidden if empty) |
+| `ANTHROPIC_API_KEY` | optional | AI Barista Bot (chat hidden if empty) |
+| `AI_MODEL` | optional | Claude model id, default `claude-opus-5-5` |
+
+## Test Logins
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@test.com` | `Admin@123` |
+| Barista | `barista@test.com` | `Barista@123` |
+| Customer | `user@test.com` | `User@123` |
+| Customer 2 (for ownership tests) | `user2@test.com` | `User@123` |
+
+## Pages
+
+| Route | Access | What it shows |
+|---|---|---|
+| `/` | Public | Hero, features, popular drinks (from the database) |
+| `/menu` | Public | All drinks with search, category filter and sort |
+| `/menu/[slug]` | Public (review/favourite need login) | Drink details, customiser with live price, reviews, favourite button |
+| `/order` | Public | Cart (saved in the browser), quantities, totals |
+| `/about` | Public | Our story |
+| `/login`, `/register` | Logged out only | Login (email + password or OAuth) and sign-up forms |
+| `/checkout` | Logged in | Checkout form → saves the order |
+| `/dashboard` | Logged in | My orders and favourite drinks |
+| `/dashboard/orders/[id]` | Owner (or staff) | Order details, progress, cancel while pending |
+| `/barista` | Barista, Admin | Live order queue with status buttons |
+| `/admin` | Admin | Stats: revenue, orders by status, best sellers, latest orders |
+| `/admin/drinks`, `/admin/drinks/new`, `/admin/drinks/[id]/edit` | Admin | Menu management |
+| `/admin/orders` | Admin | All orders, filter by status, pagination, status buttons |
+| `/admin/users` | Admin | All users, change roles |
+| `/403` | – | Shown when a logged-in user lacks the role |
+
+## API Endpoints
+
+All errors use one JSON shape: `{ "error": "message" }` (400 responses also include `"fields": { "field": "message" }`).
+Status codes: 200/201 success, 400 invalid input, 401 not logged in, 403 not allowed, 404 not found,
+409 conflict (duplicate email/slug), 500 server error (generic message, no stack trace), 503 AI not configured.
+A Postman collection is in [`docs/BrewHaven.postman_collection.json`](docs/BrewHaven.postman_collection.json).
+
+| Method | Path | Auth | Role | Request body | Response |
+|---|---|---|---|---|---|
+| POST | `/api/register` | – | – | `{ name, email, password, confirmPassword }` | `201 { user }` |
+| GET/POST | `/api/auth/*` | – | – | Auth.js (login, logout, session, OAuth callbacks) | – |
+| GET | `/api/me` | ✔ | any | – | `{ user }` |
+| GET | `/api/drinks?q=&category=&sort=&page=&limit=` | – | – | – | `{ drinks, pagination }` |
+| POST | `/api/drinks` | ✔ | ADMIN | `{ name, slug, description, price, image, calories, caffeineMg, categoryId, popular?, available? }` | `201 { drink }` |
+| GET | `/api/drinks/:id` (id or slug) | – | – | – | `{ drink }` |
+| PATCH / PUT | `/api/drinks/:id` | ✔ | ADMIN | any drink fields | `{ drink }` |
+| DELETE | `/api/drinks/:id` | ✔ | ADMIN | – | `{ message }` (409 if the drink is in past orders) |
+| GET | `/api/drinks/:id/reviews` | – | – | – | `{ reviews }` |
+| POST | `/api/drinks/:id/reviews` | ✔ | any | `{ rating, comment }` | `201 { review }` |
+| GET | `/api/categories` | – | – | – | `{ categories }` |
+| GET | `/api/orders?status=&page=&limit=` | ✔ | any (customers: own only) | – | `{ orders, pagination }` |
+| POST | `/api/orders` | ✔ | any | `{ customerName, phone, pickupTime, paymentMethod, items: [{ drinkId, size, milk, extras, quantity }] }` | `201 { order }` |
+| GET | `/api/orders/:id` | ✔ | owner, BARISTA, ADMIN | – | `{ order }` |
+| PATCH | `/api/orders/:id` | ✔ | staff; owner may only cancel a pending order | `{ status }` | `{ order }` |
+| DELETE | `/api/orders/:id` | ✔ | ADMIN | – | `{ message }` |
+| GET | `/api/users` | ✔ | ADMIN | – | `{ users }` (no password hashes) |
+| PATCH | `/api/users/:id` | ✔ | ADMIN | `{ role }` | `{ user }` |
+| POST | `/api/chat` | ✔ | any | `{ messages }` (AI SDK UI messages) | streamed answer |
+
+## How the Security Works
+
+1. **`proxy.ts`** (first check) – reads the signed session cookie. Logged-out users opening `/dashboard`, `/checkout`,
+   `/barista` or `/admin` are sent to `/login?callbackUrl=…` and come back after logging in. Logged-in users opening
+   `/login` or `/register` go to their own dashboard. Non-admins on `/admin/*` (and customers on `/barista`) get the 403 page.
+2. **Every page, Server Action and Route Handler checks again** with `requireUser` / `requireRole` / `requireApiUser`
+   (`lib/session.ts`, `lib/api.ts`). The role is read **from the database** on every request, so a role change by the
+   admin takes effect immediately.
+3. **Ownership:** customers' order queries always include `where: { userId }`. Opening another user's order by changing
+   the id in the URL shows *not found*; the API returns 403.
+4. **Validation:** every form, JSON body and query string is checked with Zod (`lib/validation.ts`). Order prices are
+   **recalculated on the server** from the database; the browser only sends drink ids and options.
+5. **Passwords** are hashed with bcrypt (12 rounds). Responses use Prisma `select`, so hashes never leave the server.
+6. **Errors:** `error.tsx` pages and a generic 500 message; real errors are only logged on the server.
+7. **Secrets** live in `.env` (git-ignored). `.env.example` lists every variable with placeholders.
+
+## Rubric Map
+
+| Requirement | Where |
+|---|---|
+| Prisma schema, 8 models, `User.role` | `prisma/schema.prisma` |
+| One-to-many | User → Orders, User → Reviews, Category → Drinks, Order → OrderItems, Drink → Reviews |
+| Many-to-many | Order ↔ Drink (through `OrderItem`), User ↔ Drink favourites (implicit) |
+| Seed (admin, user, 20+ records) | `prisma/seed.ts`, data in `prisma/seed-data.ts` |
+| Shared Prisma Client | `lib/prisma.ts` |
+| 8+ endpoints, full CRUD, dynamic routes, query params | `app/api/**` (table above) |
+| Server Components reading the DB | `app/page.tsx`, `app/menu/**`, `app/dashboard/**`, `app/admin/**`, `app/barista/page.tsx` |
+| Server Actions (`'use server'`) | `app/actions/*.ts` – register, login, logout, place order, change status, save/delete drink, review, favourite, change role |
+| Form feedback with `useActionState` / `useFormStatus` | `components/LoginForm.tsx`, `RegisterForm.tsx`, `CheckoutForm.tsx`, `DrinkForm.tsx`, `ReviewForm.tsx`, `SubmitButton.tsx` |
+| `loading.tsx` / `error.tsx` | `app/menu`, `app/dashboard`, `app/admin`, `app/barista`, plus `app/error.tsx`, `app/global-error.tsx` |
+| Auth config | `auth.ts`, `auth.config.ts`, `app/api/auth/[...nextauth]/route.ts` |
+| Proxy with matcher | `proxy.ts` |
+| ERD | `docs/erd.png` (source `docs/erd.mmd`) |
+| Bonus: OAuth, third role, AI (Vercel AI SDK), Vercel deploy | `auth.ts`, `app/barista`, `app/api/chat` + `components/ChatWidget.tsx` |
+
+## Folder Structure
+
+```
+app/              Pages, layouts, loading/error files
+  actions/        Server Actions ('use server')
+  api/            Route Handlers (REST API)
+components/       Reusable UI (Server and Client Components)
+context/          CartContext (cart saved in localStorage)
+lib/              prisma.ts, session/role guards, validation (Zod), business logic
+prisma/           schema.prisma, seed.ts, seed-data.ts, migrations/ (MongoDB note)
+docs/             erd.png, Postman collection
+auth.ts           Auth.js setup (Credentials + OAuth)
+proxy.ts          Route protection (Next.js 16 "middleware")
+```
+
+## Deploying to Vercel (bonus)
+
+1. In MongoDB Atlas → *Network Access*, allow `0.0.0.0/0` (Vercel has no fixed IP).
+2. Import the GitHub repo in Vercel and add the variables from `.env.example` (same `DATABASE_URL`, a new `AUTH_SECRET`).
+3. For OAuth, add the production callback URLs: `https://<your-app>.vercel.app/api/auth/callback/github` (and `/google`).
+4. Deploy. `npm run build` runs `prisma generate` automatically.
+
+## Contribution Table
+
+> ⚠️ Draft split – edit this to match who actually built and will explain each part.
+
+| Member | Backend | Frontend / pages |
+|---|---|---|
+| **Sannan (24i-2084)** | Prisma schema, `lib/prisma.ts`, seed script, ERD; Auth.js config, `proxy.ts`, register/login/logout actions | Layout + role-aware Navbar, login/register pages, `/403`, error pages, README, Vercel deploy |
+| **Mannan (24i-2004)** | Drinks API (`/api/drinks`, `[id]`, reviews, categories), drink Server Actions, Zod validation | Menu + drink detail from DB, reviews & favourites, admin drinks pages (`/admin/drinks`, new, edit), AI Barista Bot |
+| **Abdul Rehman (24i-2092)** | Orders API (`/api/orders`, `[id]`), users API, order and role Server Actions, server-side pricing | Checkout with Server Action, customer dashboard + order detail, barista queue, admin dashboard/orders/users |
 
 ## AI Tools Used
 
-We used **Claude (Claude Code by Anthropic)** to help plan the project structure, generate the starting code for pages and components, and check the rubric requirements. Each member reviewed, tested and understands the code for their own part, and can explain every line.
+We used **Claude (Claude Code by Anthropic)** to help plan the backend, generate starting code for the API routes,
+Server Actions, Prisma schema and auth setup, write test scripts, and check the work against the rubric.
+Each member reviewed, tested and understands the code for their own part, and can explain every line.
+The app's own AI feature (Barista Bot) uses Anthropic Claude through the Vercel AI SDK.

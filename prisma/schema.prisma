@@ -1,0 +1,159 @@
+// Brew Haven – database schema (Prisma + MongoDB)
+//
+// Relations:
+//   one-to-many : User → Orders, User → Reviews, Category → Drinks, Order → OrderItems, Drink → Reviews
+//   many-to-many: Order ↔ Drink   (explicit, through the OrderItem model)
+//                 User  ↔ Drink   (implicit, a user's favourite drinks)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  BARISTA
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum OptionType {
+  SIZE
+  MILK
+  EXTRA
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  // null for users who signed up with GitHub / Google (OAuth)
+  password  String?
+  role      Role     @default(CUSTOMER)
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders  Order[]
+  reviews Review[]
+
+  // many-to-many: favourite drinks (MongoDB stores the ids on both sides)
+  favoriteDrinkIds String[] @db.ObjectId
+  favoriteDrinks   Drink[]  @relation("Favorites", fields: [favoriteDrinkIds], references: [id])
+}
+
+model Category {
+  id     String  @id @default(auto()) @map("_id") @db.ObjectId
+  name   String  @unique
+  slug   String  @unique
+  drinks Drink[]
+}
+
+model Drink {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String   @unique
+  name        String
+  description String
+  price       Int // base price in Rs for a Small cup
+  image       String
+  calories    Int
+  caffeineMg  Int
+  rating      Float    @default(0)
+  ratingCount Int      @default(0)
+  popular     Boolean  @default(false)
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  categoryId String   @db.ObjectId
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  orderItems OrderItem[]
+  reviews    Review[]
+
+  favoritedByIds String[] @db.ObjectId
+  favoritedBy    User[]   @relation("Favorites", fields: [favoritedByIds], references: [id])
+}
+
+// Customiser choices (size, milk, extras). extraPrice is added to the drink price.
+model Option {
+  id         String     @id @default(auto()) @map("_id") @db.ObjectId
+  type       OptionType
+  name       String
+  extraPrice Int
+  sortOrder  Int        @default(0)
+
+  @@unique([type, name])
+}
+
+model Order {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  orderNumber   Int         @unique
+  status        OrderStatus @default(PENDING)
+  customerName  String
+  phone         String
+  pickupTime    String
+  paymentMethod String
+  subtotal      Int
+  tax           Int
+  total         Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  items OrderItem[]
+}
+
+// Join model for the Order ↔ Drink many-to-many relation.
+// Name and price are copied so old orders stay correct if the menu changes.
+model OrderItem {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  drinkName String
+  size      String
+  milk      String
+  extras    String[]
+  unitPrice Int
+  quantity  Int
+
+  orderId String @db.ObjectId
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  drinkId String @db.ObjectId
+  drink   Drink  @relation(fields: [drinkId], references: [id])
+}
+
+model Review {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  rating    Int // 1 to 5
+  comment   String
+  createdAt DateTime @default(now())
+
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  drinkId String @db.ObjectId
+  drink   Drink  @relation(fields: [drinkId], references: [id], onDelete: Cascade)
+
+  // one review per user per drink
+  @@unique([userId, drinkId])
+}
+
+// MongoDB has no auto-increment, so we keep a counter for readable order numbers.
+model Counter {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  name  String @unique
+  value Int
+}
