@@ -188,6 +188,7 @@ Work was divided equally: each member owns one full vertical slice (backend + pa
 ### Video demo: who presents what
 
 All three members speak for about the same time (about 4 minutes each, 12 to 15 minutes in total).
+Each member presents all of their parts in one go, in this order: **Sannan, then Abdul, then Mannan**.
 
 | Video part (from the brief) | Sannan (24i-2084) | Mannan (24i-2004) | Abdul Rehman (24i-2092) |
 |---|---|---|---|
@@ -196,7 +197,8 @@ All three members speak for about the same time (about 4 minutes each, 12 to 15 
 | 3. Main features as a user, then as an admin | | Menu, reviews, favourites, AI Barista Bot, admin drinks | Checkout, order tracking, barista queue, admin dashboard, orders, users |
 | 4. Authorisation tests (/admin, changed ID, 401/403 in Postman) | | | ✔ |
 | 5. Code walkthrough | Prisma schema, auth config, `proxy.ts` | Route Handler `/api/drinks`, Server Action `saveDrinkAction`, AI route | Server Action `placeOrderAction`, `createOrder`, ownership checks |
-| 6. Database | Prisma Studio, hashed passwords | Live proof: an order placed on the live site appears in Prisma Studio and MongoDB Atlas | Wrap-up: security, bonus features, AI tools |
+| 6. Database | Prisma Studio, hashed passwords | Live proof: Abdul's order from the live site appears in Prisma Studio and MongoDB Atlas | |
+| Closing | | Thank you | Security summary, bonus features, AI tools |
 
 ## AI Tools Used
 
