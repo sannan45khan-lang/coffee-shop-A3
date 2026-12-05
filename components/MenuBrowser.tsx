@@ -5,17 +5,21 @@
 
 import { useState } from "react";
 import { Drink } from "@/data/types";
-import { categories } from "@/data/drinks";
 import DrinkCard from "./DrinkCard";
 import SearchBar from "./SearchBar";
 
 interface MenuBrowserProps {
   drinks: Drink[];
+  categories: string[];
+  initialSearch?: string;
+  initialCategory?: string;
 }
 
-export default function MenuBrowser({ drinks }: MenuBrowserProps) {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+// The server page loads every drink from the database once; filtering here in
+// the browser keeps typing in the search box instant.
+export default function MenuBrowser({ drinks, categories, initialSearch = "", initialCategory = "All" }: MenuBrowserProps) {
+  const [search, setSearch] = useState(initialSearch);
+  const [category, setCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState("default");
 
   // 1. Search by name  2. Filter by category

@@ -1,25 +1,17 @@
-// A labelled text input that shows a red error message under it.
-// Reused for every text field in the checkout form with different props.
+// An uncontrolled form field (label + input + error) for forms that post to a Server Action.
+// The values are read from FormData on the server, so no useState is needed.
 
-interface FormInputProps {
+interface FieldProps {
   label: string;
   name: string;
-  value: string;
-  onChange: (name: string, value: string) => void;
-  error?: string;
   type?: string;
+  error?: string;
+  defaultValue?: string | number;
   placeholder?: string;
+  autoComplete?: string;
 }
 
-export default function FormInput({
-  label,
-  name,
-  value,
-  onChange,
-  error,
-  type = "text",
-  placeholder,
-}: FormInputProps) {
+export default function Field({ label, name, type = "text", error, defaultValue, placeholder, autoComplete }: FieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={name} className="font-medium text-stone-700">
@@ -29,9 +21,10 @@ export default function FormInput({
         id={name}
         name={name}
         type={type}
-        value={value}
+        defaultValue={defaultValue}
         placeholder={placeholder}
-        onChange={(e) => onChange(name, e.target.value)}
+        autoComplete={autoComplete}
+        aria-invalid={error ? true : undefined}
         className={`rounded-lg border bg-white px-4 py-2.5 outline-none focus:ring-2 ${
           error ? "border-red-500 focus:ring-red-200" : "border-amber-200 focus:border-amber-600 focus:ring-amber-200"
         }`}

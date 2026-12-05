@@ -14,7 +14,7 @@ interface DrinkCardProps {
 export default function DrinkCard({ drink, showDescription = false, label }: DrinkCardProps) {
   return (
     <Link
-      href={`/menu/${drink.id}`}
+      href={`/menu/${drink.slug}`}
       className="flex flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-amber-100 transition hover:-translate-y-1 hover:shadow-md"
     >
       <div className="relative">

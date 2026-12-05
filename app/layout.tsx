@@ -4,6 +4,8 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/context/CartContext";
+import ChatWidget from "@/components/ChatWidget";
+import { getCurrentUser } from "@/lib/session";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +25,11 @@ export const metadata: Metadata = {
 
 // Root layout: shared by every page. Navbar and Footer appear on all routes.
 // CartProvider wraps everything so every page can use the same cart.
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // The AI chat is only shown to logged-in users, and only if an API key is set.
+  const user = await getCurrentUser();
+  const showChat = Boolean(user && process.env.ANTHROPIC_API_KEY);
+
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
@@ -31,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar shopName={SHOP_NAME} />
           <main className="flex-1">{children}</main>
           <Footer shopName={SHOP_NAME} />
+          {showChat && <ChatWidget />}
         </CartProvider>
       </body>
     </html>

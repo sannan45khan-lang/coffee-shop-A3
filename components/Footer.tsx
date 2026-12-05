@@ -27,7 +27,7 @@ export default function Footer({ shopName }: FooterProps) {
         </div>
       </div>
       <p className="border-t border-amber-900 py-4 text-center text-xs text-amber-300">
-        © 2026 {shopName}. CS4032 Web Programming – Assignment 3.
+        © 2026 {shopName}. CS4032 Web Programming – Semester Project (G10).
       </p>
     </footer>
   );
