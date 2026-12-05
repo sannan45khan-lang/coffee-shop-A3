@@ -185,6 +185,19 @@ Work was divided equally: each member owns one full vertical slice (backend + pa
 | **Mannan (24i-2004)** | 33.3% | Drinks API (`/api/drinks`, `[id]`, reviews, categories), drink Server Actions, Zod validation | Menu + drink detail from DB, reviews & favourites, admin drinks pages (`/admin/drinks`, new, edit), AI Barista Bot |
 | **Abdul Rehman (24i-2092)** | 33.3% | Orders API (`/api/orders`, `[id]`), users API, order and role Server Actions, server-side pricing | Checkout with Server Action, customer dashboard + order detail, barista queue, admin dashboard/orders/users |
 
+### Video demo: who presents what
+
+All three members speak for about the same time (about 4 minutes each, 12 to 15 minutes in total).
+
+| Video part (from the brief) | Sannan (24i-2084) | Mannan (24i-2004) | Abdul Rehman (24i-2092) |
+|---|---|---|---|
+| 1. Introduction, roles, who built what | ✔ | | |
+| 2. Register, login, logout, wrong password, redirect | ✔ | | |
+| 3. Main features as a user, then as an admin | | Menu, reviews, favourites, AI Barista Bot, admin drinks | Checkout, order tracking, barista queue, admin dashboard, orders, users |
+| 4. Authorisation tests (/admin, changed ID, 401/403 in Postman) | | | ✔ |
+| 5. Code walkthrough | Prisma schema, auth config, `proxy.ts` | Route Handler `/api/drinks`, Server Action `saveDrinkAction`, AI route | Server Action `placeOrderAction`, `createOrder`, ownership checks |
+| 6. Database | Prisma Studio, hashed passwords | Live proof: an order placed on the live site appears in Prisma Studio and MongoDB Atlas | Wrap-up: security, bonus features, AI tools |
+
 ## AI Tools Used
 
 We used **Claude (Claude Code by Anthropic)** to help plan the backend, generate starting code for the API routes,
