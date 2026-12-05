@@ -21,7 +21,7 @@ and place pickup orders. Orders are saved in MongoDB and move through **Pending 
 Baristas work through a live order queue; the admin manages the menu, all orders and user roles.
 
 **Stack:** Next.js 16 (App Router, `proxy.ts`), React 19, TypeScript, Tailwind CSS 4, Prisma 6, MongoDB (Atlas),
-Auth.js v5 (Credentials + GitHub/Google OAuth, JWT sessions), bcryptjs, Zod, Vercel AI SDK with Anthropic Claude.
+Auth.js v5 (Credentials + GitHub/Google OAuth, JWT sessions), bcryptjs, Zod, Vercel AI SDK (Google Gemini or Anthropic Claude).
 
 ### Roles
 
@@ -56,8 +56,9 @@ Open http://localhost:3000. `npx prisma studio` opens the database (passwords ar
 | `AUTH_SECRET` | yes | Signs the session cookie (`npx auth secret`) |
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | optional | GitHub login (button hidden if empty) |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | optional | Google login (button hidden if empty) |
-| `ANTHROPIC_API_KEY` | optional | AI Barista Bot (chat hidden if empty) |
-| `AI_MODEL` | optional | Claude model id, default `claude-opus-5-5` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | optional | AI Barista Bot with Google Gemini (free key from aistudio.google.com) |
+| `ANTHROPIC_API_KEY` | optional | AI Barista Bot with Anthropic Claude (used if no Gemini key; chat hidden if both are empty) |
+| `AI_MODEL` | optional | Model id, default `gemini-flash-lite-latest` or `claude-opus-5-5` |
 
 ## Test Logins
 
@@ -189,4 +190,4 @@ Work was divided equally: each member owns one full vertical slice (backend + pa
 We used **Claude (Claude Code by Anthropic)** to help plan the backend, generate starting code for the API routes,
 Server Actions, Prisma schema and auth setup, write test scripts, and check the work against the rubric.
 Each member reviewed, tested and understands the code for their own part, and can explain every line.
-The app's own AI feature (Barista Bot) uses Anthropic Claude through the Vercel AI SDK.
+The app's own AI feature (Barista Bot) uses Google Gemini through the Vercel AI SDK (Anthropic Claude also supported).

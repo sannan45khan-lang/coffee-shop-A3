@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/context/CartContext";
 import ChatWidget from "@/components/ChatWidget";
+import { isChatEnabled } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/session";
 
 const geistSans = Geist({
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // The AI chat is only shown to logged-in users, and only if an API key is set.
   const user = await getCurrentUser();
-  const showChat = Boolean(user && process.env.ANTHROPIC_API_KEY);
+  const showChat = Boolean(user && isChatEnabled());
 
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>

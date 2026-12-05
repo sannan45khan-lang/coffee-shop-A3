@@ -1,10 +1,7 @@
-import { anthropic } from "@ai-sdk/anthropic";
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from "ai";
 import { prisma } from "@/lib/prisma";
 import { jsonError, readJson, requireApiUser, serverError } from "@/lib/api";
-
-// Model id can be changed in .env without touching code.
-const MODEL = process.env.AI_MODEL || "claude-opus-5-5";
+import { chatModel } from "@/lib/ai";
 
 // POST /api/chat  – logged in. The "Barista Bot": answers questions about our menu.
 // The current menu is read from the database and given to the model, so the
@@ -12,7 +9,8 @@ const MODEL = process.env.AI_MODEL || "claude-opus-5-5";
 export async function POST(request: Request) {
   const { error } = await requireApiUser();
   if (error) return error;
-  if (!process.env.ANTHROPIC_API_KEY) return jsonError("The AI assistant is not configured.", 503);
+  const model = chatModel();
+  if (!model) return jsonError("The AI assistant is not configured.", 503);
 
   try {
     const body = (await readJson(request)) as { messages?: UIMessage[] } | null;
@@ -36,7 +34,7 @@ export async function POST(request: Request) {
     const extras = options.map((o) => `${o.type.toLowerCase()}: ${o.name} (+Rs ${o.extraPrice})`).join(", ");
 
     const result = streamText({
-      model: anthropic(MODEL),
+      model,
       system: `You are the friendly "Barista Bot" for Brew Haven, a coffee shop in Pakistan. Prices are in Pakistani Rupees (Rs).
 Help customers choose drinks from the menu below: recommend drinks, compare caffeine or calories, and explain customisation options.
 Only talk about Brew Haven, its drinks and coffee in general. If asked about anything else, politely steer back to the menu.
