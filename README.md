@@ -176,13 +176,13 @@ proxy.ts          Route protection (Next.js 16 "middleware")
 
 ## Contribution Table
 
-> ⚠️ Draft split – edit this to match who actually built and will explain each part.
+Work was divided equally: each member owns one full vertical slice (backend + pages) and can explain it end to end.
 
-| Member | Backend | Frontend / pages |
-|---|---|---|
-| **Sannan (24i-2084)** | Prisma schema, `lib/prisma.ts`, seed script, ERD; Auth.js config, `proxy.ts`, register/login/logout actions | Layout + role-aware Navbar, login/register pages, `/403`, error pages, README, Vercel deploy |
-| **Mannan (24i-2004)** | Drinks API (`/api/drinks`, `[id]`, reviews, categories), drink Server Actions, Zod validation | Menu + drink detail from DB, reviews & favourites, admin drinks pages (`/admin/drinks`, new, edit), AI Barista Bot |
-| **Abdul Rehman (24i-2092)** | Orders API (`/api/orders`, `[id]`), users API, order and role Server Actions, server-side pricing | Checkout with Server Action, customer dashboard + order detail, barista queue, admin dashboard/orders/users |
+| Member | Share | Backend | Frontend / pages |
+|---|---|---|---|
+| **Sannan (24i-2084)** | 33.3% | Prisma schema, `lib/prisma.ts`, seed script, ERD; Auth.js config, `proxy.ts`, register/login/logout actions | Layout + role-aware Navbar, login/register pages, `/403`, error pages, README, Vercel deploy |
+| **Mannan (24i-2004)** | 33.3% | Drinks API (`/api/drinks`, `[id]`, reviews, categories), drink Server Actions, Zod validation | Menu + drink detail from DB, reviews & favourites, admin drinks pages (`/admin/drinks`, new, edit), AI Barista Bot |
+| **Abdul Rehman (24i-2092)** | 33.3% | Orders API (`/api/orders`, `[id]`), users API, order and role Server Actions, server-side pricing | Checkout with Server Action, customer dashboard + order detail, barista queue, admin dashboard/orders/users |
 
 ## AI Tools Used
 
