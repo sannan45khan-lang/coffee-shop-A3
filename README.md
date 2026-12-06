@@ -11,7 +11,7 @@
 ## Links
 
 - **GitHub repository:** https://github.com/sannan45khan-lang/coffee-shop-A3
-- **Video demo:** TODO – add Google Drive link (sharing: *Anyone with the link – Viewer*)
+- **Video demo:** https://drive.google.com/file/d/1N9npRW4D-dWaJd9vduJFj30qmCpwYYZi/view?usp=sharing
 - **Live site (Vercel bonus):** https://coffee-shop-a3.vercel.app
 
 ## About the App
